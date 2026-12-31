@@ -1,0 +1,47 @@
+
+name: Build NeuTTS Android Library
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android tools
+        run: |
+          sdkmanager "platforms;android-35"
+          sdkmanager "ndk;28.2.13676358"
+          sdkmanager "cmake;3.22.1"
+
+      - name: Download NeuTTS source
+        run: |
+          git clone --recurse-submodules https://github.com/neuphonic/neutts.git
+
+      - name: Build Android library
+        working-directory: neutts/runtime
+        run: |
+          export ANDROID_NDK="$ANDROID_HOME/ndk/28.2.13676358"
+          export ANDROID_NDK_HOME="$ANDROID_NDK"
+          chmod +x scripts/build_android.sh
+          scripts/build_android.sh
+
+      - name: Upload Android library
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeuTTS-Android-Library
+          path: neutts/runtime/dist/android/neutts.aar
+          
