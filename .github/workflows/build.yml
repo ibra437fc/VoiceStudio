@@ -1,19 +1,6 @@
 
 name: Build NeuTTS Android Library
-      - name: Download NeuTTS model files
-        working-directory: neutts/runtime
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: |
-          chmod +x scripts/get_models.sh
-          scripts/get_models.sh --cpu-only --cloning models
 
-      - name: Upload NeuTTS model files
-        uses: actions/upload-artifact@v4
-        with:
-          name: NeuTTS-Android-Models
-          path: neutts/runtime/models/
-          if-no-files-found: error
 on:
   workflow_dispatch:
 
@@ -51,6 +38,21 @@ jobs:
           export ANDROID_NDK_HOME="$ANDROID_NDK"
           chmod +x scripts/build_android.sh
           scripts/build_android.sh
+
+      - name: Download NeuTTS model files
+        working-directory: neutts/runtime
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          chmod +x scripts/get_models.sh
+          scripts/get_models.sh --cpu-only --cloning models
+
+      - name: Upload NeuTTS model files
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeuTTS-Android-Models
+          path: neutts/runtime/models/
+          if-no-files-found: error
 
       - name: Upload Android library
         uses: actions/upload-artifact@v4
